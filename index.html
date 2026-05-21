@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pionier — Portal de Soporte TI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --yellow: #F5C400;
+  --yellow-glow: rgba(245,196,0,0.3);
+  --yellow-soft: rgba(245,196,0,0.08);
+  --bg: #080808;
+  --bg2: #0f0f0f;
+  --bg3: #161616;
+  --border: #222;
+  --text: #f0f0f0;
+  --text2: #888;
+  --text3: #444;
+  --green: #22c55e;
+  --blue: #3b82f6;
+  --orange: #f97316;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── CURSOR GLOW ── */
+.cursor-glow {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(245,196,0,0.04) 0%, transparent 70%);
+  position: fixed; pointer-events: none; z-index: 0;
+  transform: translate(-50%, -50%);
+  transition: left .1s, top .1s;
+  border-radius: 50%;
+}
+
+/* ── NOISE TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: .4;
+}
+
+/* ── GRID BG ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(245,196,0,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245,196,0,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px;
+  background: rgba(8,8,8,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-brand {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 24px; font-weight: 700;
+  color: var(--yellow);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+.nav-brand span {
+  font-size: 11px; font-weight: 400;
+  color: var(--text3); letter-spacing: 2px;
+  display: block; margin-top: -4px;
+}
+.nav-links { display: flex; gap: 32px; align-items: center; }
+.nav-links a {
+  text-decoration: none; color: var(--text2);
+  font-size: 13px; font-weight: 500;
+  letter-spacing: .5px;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--yellow); }
+.nav-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: blink 2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ── HERO ── */
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 80px 24px 40px;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--yellow-soft);
+  border: 1px solid rgba(245,196,0,0.2);
+  border-radius: 30px;
+  padding: 6px 16px;
+  font-size: 12px; font-weight: 600;
+  color: var(--yellow);
+  letter-spacing: 1.5px; text-transform: uppercase;
+  margin-bottom: 32px;
+  animation: fadeUp .6s ease both;
+}
+
+.hero-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: clamp(48px, 8vw, 96px);
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: -1px;
+  margin-bottom: 24px;
+  animation: fadeUp .6s .1s ease both;
+}
+.hero-title .line1 { display: block; color: #fff; }
+.hero-title .line2 {
+  display: block; color: var(--yellow);
+  text-shadow: 0 0 60px rgba(245,196,0,0.4);
+}
+.hero-title .line3 { display: block; color: var(--text3); font-weight: 400; }
+
+.hero-sub {
+  font-size: 16px; color: var(--text2);
+  max-width: 480px; line-height: 1.7;
+  margin-bottom: 56px;
+  animation: fadeUp .6s .2s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── CARDS ── */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  width: 100%; max-width: 800px;
+  margin-bottom: 60px;
+  animation: fadeUp .6s .3s ease both;
+}
+
+.card {
+  position: relative;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 32px 28px;
+  text-decoration: none;
+  color: inherit;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transition: border-color .25s, transform .25s, box-shadow .25s;
+  cursor: pointer;
+  group: true;
+}
+.card::before {
+  content: '';
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity .3s;
+  border-radius: 18px;
+}
+.card.yellow::before { background: radial-gradient(ellipse at top left, rgba(245,196,0,0.08), transparent 60%); }
+.card.blue::before   { background: radial-gradient(ellipse at top left, rgba(59,130,246,0.08), transparent 60%); }
+
+.card:hover {
+  transform: translateY(-6px);
+  border-color: var(--card-accent);
+}
+.card:hover::before { opacity: 1; }
+.card.yellow { --card-accent: rgba(245,196,0,0.5); }
+.card.yellow:hover { box-shadow: 0 12px 40px rgba(245,196,0,0.12); }
+.card.blue   { --card-accent: rgba(59,130,246,0.5); }
+.card.blue:hover   { box-shadow: 0 12px 40px rgba(59,130,246,0.12); }
+
+.card-icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  margin-bottom: 20px;
+  position: relative; z-index: 1;
+}
+.card.yellow .card-icon { background: rgba(245,196,0,0.1); border: 1px solid rgba(245,196,0,0.2); }
+.card.blue   .card-icon { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); }
+
+.card-tag {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 8px;
+  position: relative; z-index: 1;
+}
+.card.yellow .card-tag { color: var(--yellow); }
+.card.blue   .card-tag { color: var(--blue); }
+
+.card-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 24px; font-weight: 700;
+  margin-bottom: 10px;
+  position: relative; z-index: 1;
+  letter-spacing: .5px;
+}
+.card-desc {
+  font-size: 13px; color: var(--text2);
+  line-height: 1.6; flex: 1;
+  position: relative; z-index: 1;
+  margin-bottom: 20px;
+}
+
+.card-features {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-bottom: 24px;
+  position: relative; z-index: 1;
+}
+.card-feat {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--text2);
+}
+.card-feat::before {
+  content: ''; width: 4px; height: 4px; border-radius: 50%;
+  flex-shrink: 0;
+}
+.card.yellow .card-feat::before { background: var(--yellow); }
+.card.blue   .card-feat::before { background: var(--blue); }
+
+.card-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: .5px;
+  transition: gap .2s;
+  align-self: flex-start;
+  position: relative; z-index: 1;
+}
+.card:hover .card-btn { gap: 12px; }
+.card.yellow .card-btn { background: var(--yellow); color: #000; }
+.card.blue   .card-btn { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+
+.card-corner {
+  position: absolute; bottom: -20px; right: -20px;
+  font-size: 100px; opacity: .04;
+  line-height: 1; z-index: 0;
+  transition: opacity .3s, transform .3s;
+}
+.card:hover .card-corner { opacity: .07; transform: scale(1.1) rotate(-5deg); }
+
+/* ── STATS ROW ── */
+.stats {
+  display: flex; gap: 40px;
+  justify-content: center;
+  animation: fadeUp .6s .4s ease both;
+  position: relative; z-index: 1;
+}
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 32px; font-weight: 700;
+  color: var(--yellow);
+  line-height: 1;
+}
+.stat-label { font-size: 11px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+.stat-div { width: 1px; background: var(--border); align-self: stretch; }
+
+/* ── TEAM SECTION ── */
+.team-section {
+  position: relative; z-index: 1;
+  padding: 80px 40px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.section-label {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--yellow); margin-bottom: 8px;
+}
+.section-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 36px; font-weight: 700;
+  margin-bottom: 40px;
+  color: var(--text);
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.team-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  transition: border-color .2s, background .2s;
+}
+.team-card:hover { border-color: var(--border); background: var(--bg3); }
+.team-av {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--yellow);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px; font-weight: 700; color: #000;
+  flex-shrink: 0;
+}
+.team-info .tname { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.team-info .trole { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* ── FOOTER ── */
+footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 28px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+.footer-brand {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 18px; font-weight: 700;
+  color: var(--yellow); letter-spacing: 3px;
+}
+.footer-text { font-size: 12px; color: var(--text3); }
+.footer-status {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--green);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 640px) {
+  .cards { grid-template-columns: 1fr; max-width: 420px; }
+  nav { padding: 0 20px; }
+  .nav-links { display: none; }
+  .team-section { padding: 60px 20px; }
+  .stats { gap: 24px; }
+  footer { padding: 20px; flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor-glow" id="glow"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    PIONIER
+    <span>MODIPSA · MASISAC</span>
+  </div>
+  <div class="nav-links">
+    <a href="#portales">Portales</a>
+    <a href="#equipo">Equipo TI</a>
+    <div class="nav-dot" title="Sistema operativo"></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="portales">
+  <div class="hero-badge">
+    🟢 Sistema Activo — Soporte TI 2026
+  </div>
+
+  <h1 class="hero-title">
+    <span class="line1">PORTAL DE</span>
+    <span class="line2">SOPORTE TI</span>
+    <span class="line3">PIONIER</span>
+  </h1>
+
+  <p class="hero-sub">
+    Plataforma interna para gestión de incidentes y soporte técnico.
+    Selecciona el portal que necesitas.
+  </p>
+
+  <!-- CARDS -->
+  <div class="cards">
+
+    <!-- FORMULARIO USUARIO -->
+    <a class="card blue" href="pionier-solicitud.html">
+      <div class="card-icon">🛠️</div>
+      <div class="card-tag">Para todos los usuarios</div>
+      <div class="card-title">Solicitar Soporte</div>
+      <div class="card-desc">¿Tienes un problema técnico? Repórtalo aquí. Rápido y sencillo.</div>
+      <div class="card-features">
+        <div class="card-feat">Formulario simple de 4 campos</div>
+        <div class="card-feat">Sin contraseña requerida</div>
+        <div class="card-feat">Número de ticket automático</div>
+        <div class="card-feat">Disponible 24/7</div>
+      </div>
+      <div class="card-btn">Ir al formulario →</div>
+      <div class="card-corner">🛠️</div>
+    </a>
+
+    <!-- HELPDESK INTERNO -->
+    <a class="card yellow" href="pionier-helpdesk.html">
+      <div class="card-icon">📊</div>
+      <div class="card-tag">Solo equipo TI</div>
+      <div class="card-title">Helpdesk Interno</div>
+      <div class="card-desc">Panel de gestión para técnicos. Requiere acceso con usuario y contraseña.</div>
+      <div class="card-features">
+        <div class="card-feat">Dashboard con KPIs en tiempo real</div>
+        <div class="card-feat">Gestión de SLA y prioridades</div>
+        <div class="card-feat">Asignación y seguimiento</div>
+        <div class="card-feat">Reportes exportables a Excel</div>
+      </div>
+      <div class="card-btn">Ingresar al sistema →</div>
+      <div class="card-corner">📊</div>
+    </a>
+
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num" id="statTotal">—</div>
+      <div class="stat-label">Tickets registrados</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="stat-num" id="statAbiertos">—</div>
+      <div class="stat-label">En atención</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="stat-num">21</div>
+      <div class="stat-label">Profesionales TI</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="stat-num">2</div>
+      <div class="stat-label">Empresas</div>
+    </div>
+  </div>
+</section>
+
+<!-- EQUIPO -->
+<section class="team-section" id="equipo">
+  <div class="section-label">Nuestro equipo</div>
+  <div class="section-title">Profesionales de TI Pionier</div>
+  <div class="team-grid">
+    <!-- generado por JS -->
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">PIONIER</div>
+  <div class="footer-text">© 2026 MODIPSA · MASISAC — Todos los derechos reservados</div>
+  <div class="footer-status">
+    <span style="width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);display:inline-block;animation:blink 2s infinite"></span>
+    Sistemas operativos
+  </div>
+</footer>
+
+<script>
+// Cursor glow
+document.addEventListener('mousemove', e => {
+  const g = document.getElementById('glow');
+  g.style.left = e.clientX + 'px';
+  g.style.top  = e.clientY + 'px';
+});
+
+// Stats desde localStorage
+const tickets = JSON.parse(localStorage.getItem('pionier_tickets') || '[]');
+document.getElementById('statTotal').textContent = tickets.length || '0';
+document.getElementById('statAbiertos').textContent =
+  tickets.filter(t => !['Resuelto','Cerrado'].includes(t.estado)).length || '0';
+
+// Team
+const team = [
+  { av:'ME', name:'Mauro Elías Ortiz',          role:'Supervisor TI',             sup: true },
+  { av:'JS', name:'Jamilthon Sánchez Najarro',   role:'Asistente TI' },
+  { av:'DG', name:'Daniel Guerrero Trejo',        role:'Analista de Soporte' },
+  { av:'AC', name:'Antony Chilquillo Durán',      role:'Administrador de Red' },
+  { av:'MH', name:'Miguel Hernández Ubillus',     role:'Programador' },
+  { av:'CM', name:'Claudia López Mego',           role:'Desarrollador Web' },
+  { av:'FV', name:'Franco Vásquez Núñez',         role:'Analista de Soporte' },
+  { av:'CL', name:'Christian Lezma Tapia',        role:'Asistente Soporte Técnico' },
+  { av:'JH', name:'Jaime Halire Huamán',          role:'Programador' },
+  { av:'JC', name:'Jean Sánchez Martínez',        role:'Desarrollador Web' },
+  { av:'LP', name:'Luis Palomino Vargas',         role:'Analista Programador' },
+  { av:'CS', name:'Carlos Salas Cueva',           role:'Coordinador Desarrollo SW' },
+  { av:'ST', name:'Saul Tapia Martínez',          role:'Programador' },
+  { av:'RT', name:'Rigoberto Timaná Gutiérrez',   role:'Desarrollador Web' },
+  { av:'JG', name:'Jhan Guevara Fustamante',      role:'Programador' },
+  { av:'OR', name:'Owen Rojas Ríos',              role:'Analista de Datos' },
+  { av:'AA', name:'Alex Aguirre Curinuqui',       role:'Asistente Soporte Técnico' },
+  { av:'WR', name:'Wilder Rojas Marín',           role:'Desarrollador Web' },
+  { av:'CH', name:'Cristian Huamán León',         role:'Asistente Ciberseguridad' },
+  { av:'CB', name:'Claudio Barahona Chunga',      role:'Programador ERP' },
+  { av:'CA', name:'Carla Arce Ampuero',           role:'Programadora' },
+];
+
+const grid = document.querySelector('.team-grid');
+grid.innerHTML = team.map(m => `
+  <div class="team-card">
+    <div class="team-av" style="${m.sup ? 'background:var(--yellow);' : 'background:#1e1e1e;border:1px solid #333;color:#aaa;'}">${m.av}</div>
+    <div class="team-info">
+      <div class="tname">${m.name}</div>
+      <div class="trole">${m.role}</div>
+    </div>
+  </div>
+`).join('');
+</script>
+</body>
+</html>

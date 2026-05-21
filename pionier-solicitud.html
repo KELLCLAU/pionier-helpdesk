@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solicitud de Soporte TI — Pionier</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --yellow: #F5C400;
+  --yellow-light: #FFF8D6;
+  --yellow-mid: #FFE680;
+  --bg: #FAFAF8;
+  --white: #FFFFFF;
+  --text: #1A1A1A;
+  --text2: #555;
+  --text3: #999;
+  --border: #E8E4D8;
+  --border-focus: #F5C400;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  --radius: 14px;
+  --radius-sm: 9px;
+  --green: #22c55e;
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── HEADER ── */
+.header {
+  background: #111;
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-brand {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--yellow);
+  letter-spacing: 3px;
+}
+.header-sub {
+  font-size: 12px;
+  color: #666;
+  letter-spacing: 1px;
+}
+
+/* ── HERO STRIP ── */
+.hero {
+  background: linear-gradient(135deg, #111 60%, #2a2200 100%);
+  padding: 40px 32px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 260px; height: 260px;
+  background: radial-gradient(circle, rgba(245,196,0,0.15) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: -40px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(245,196,0,0.08) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.hero-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  display: block;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.hero h1 {
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.hero h1 span { color: var(--yellow); }
+.hero p {
+  font-size: 14px;
+  color: #aaa;
+  max-width: 420px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ── MAIN CARD ── */
+.main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 32px 16px 48px;
+}
+.card {
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 560px;
+  padding: 36px 36px 28px;
+  border: 1px solid var(--border);
+  animation: rise .4s cubic-bezier(.22,1,.36,1);
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* step indicator */
+.steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 28px;
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+.step-dot {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--yellow-light);
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 800;
+  color: var(--text3);
+  transition: all .3s;
+}
+.step.done .step-dot {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #000;
+}
+.step-label { font-size: 10px; color: var(--text3); font-weight: 600; letter-spacing: .5px; white-space: nowrap; }
+.step.done .step-label { color: var(--text2); }
+.step-line {
+  width: 60px; height: 2px;
+  background: var(--border);
+  margin: 0 4px;
+  margin-bottom: 18px;
+  transition: background .3s;
+}
+.step-line.done { background: var(--yellow); }
+
+/* form fields */
+.form-section {
+  margin-bottom: 20px;
+}
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 7px;
+  letter-spacing: .3px;
+}
+.form-label .ico { font-size: 16px; }
+.required { color: var(--yellow); font-size: 16px; line-height: 1; }
+
+.form-control {
+  width: 100%;
+  padding: 13px 15px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.form-control:focus {
+  border-color: var(--yellow);
+  background: var(--white);
+  box-shadow: 0 0 0 4px rgba(245,196,0,0.12);
+}
+.form-control::placeholder { color: var(--text3); }
+.form-control option { background: #fff; }
+
+select.form-control {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 38px;
+  cursor: pointer;
+}
+
+textarea.form-control {
+  resize: vertical;
+  min-height: 110px;
+  line-height: 1.5;
+}
+
+.datetime-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* chips de empresa */
+.chip-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chip {
+  padding: 9px 18px;
+  border-radius: 30px;
+  border: 2px solid var(--border);
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--bg);
+  color: var(--text2);
+  transition: all .18s;
+  user-select: none;
+}
+.chip:hover { border-color: var(--yellow); color: var(--text); }
+.chip.selected {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #000;
+  box-shadow: 0 2px 10px rgba(245,196,0,0.35);
+}
+
+/* char counter */
+.obs-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 5px;
+}
+.char-count { font-size: 11px; color: var(--text3); }
+.char-count.warn { color: #f97316; }
+
+/* hint */
+.form-hint {
+  font-size: 12px;
+  color: var(--text3);
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* divider */
+.divider {
+  border: none;
+  border-top: 1px dashed var(--border);
+  margin: 20px 0;
+}
+
+/* submit */
+.btn-submit {
+  width: 100%;
+  padding: 15px;
+  background: var(--yellow);
+  color: #000;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: .3px;
+  margin-top: 8px;
+}
+.btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(245,196,0,0.4);
+}
+.btn-submit:active { transform: translateY(0); }
+.btn-submit:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+.privacy-note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 14px;
+  line-height: 1.5;
+}
+
+/* ── SUCCESS SCREEN ── */
+.success-screen {
+  display: none;
+  text-align: center;
+  padding: 20px 0;
+  animation: rise .4s ease;
+}
+.success-icon {
+  width: 80px; height: 80px;
+  background: #e8faf0;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  margin: 0 auto 20px;
+  animation: pop .5s cubic-bezier(.22,1,.36,1);
+}
+@keyframes pop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+.success-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.success-sub {
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+.ticket-badge {
+  display: inline-block;
+  background: var(--yellow-light);
+  border: 2px solid var(--yellow);
+  border-radius: 10px;
+  padding: 10px 24px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #111;
+  letter-spacing: 2px;
+  margin-bottom: 24px;
+}
+.summary-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  text-align: left;
+  margin-bottom: 24px;
+}
+.summary-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.summary-row:last-child { border-bottom: none; }
+.summary-key { color: var(--text3); min-width: 110px; font-weight: 600; flex-shrink: 0; }
+.summary-val { color: var(--text); font-weight: 700; }
+.btn-new {
+  background: #111;
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 12px 28px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s;
+}
+.btn-new:hover { background: #333; }
+
+/* ── FOOTER ── */
+footer {
+  background: #111;
+  text-align: center;
+  padding: 16px;
+  font-size: 11px;
+  color: #444;
+  letter-spacing: .5px;
+}
+footer span { color: var(--yellow); }
+
+/* validation */
+.form-control.error { border-color: #ef4444; background: #fff5f5; }
+.error-msg { font-size: 12px; color: #ef4444; margin-top: 4px; display: none; }
+.error-msg.show { display: block; }
+
+@media (max-width: 600px) {
+  .card { padding: 24px 20px 20px; }
+  .datetime-row { grid-template-columns: 1fr; }
+  .hero { padding: 28px 20px 36px; }
+  .hero h1 { font-size: 22px; }
+  .header { padding: 0 20px; }
+  .step-line { width: 36px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">PIONIER</div>
+  <div class="header-sub">SOPORTE TI</div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <span class="hero-icon">🛠️</span>
+  <h1>¿Necesitas <span>ayuda técnica</span>?</h1>
+  <p>Completa este formulario y nuestro equipo de TI atenderá tu solicitud a la brevedad posible.</p>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="card">
+
+    <!-- PASOS -->
+    <div class="steps">
+      <div class="step done" id="s1">
+        <div class="step-dot">1</div>
+        <div class="step-label">Empresa</div>
+      </div>
+      <div class="step-line" id="l1"></div>
+      <div class="step done" id="s2">
+        <div class="step-dot">2</div>
+        <div class="step-label">Área</div>
+      </div>
+      <div class="step-line" id="l2"></div>
+      <div class="step done" id="s3">
+        <div class="step-dot">3</div>
+        <div class="step-label">Fecha</div>
+      </div>
+      <div class="step-line" id="l3"></div>
+      <div class="step done" id="s4">
+        <div class="step-dot">4</div>
+        <div class="step-label">Detalle</div>
+      </div>
+    </div>
+
+    <!-- FORMULARIO -->
+    <div id="formView">
+
+      <!-- 1. EMPRESA -->
+      <div class="form-section">
+        <div class="form-label">
+          <span class="ico">🏭</span> Empresa <span class="required">*</span>
+        </div>
+        <div class="chip-group">
+          <div class="chip selected" data-val="MODIPSA" onclick="selectChip(this, 'empresa')">MODIPSA</div>
+          <div class="chip" data-val="MASISAC" onclick="selectChip(this, 'empresa')">MASISAC</div>
+        </div>
+        <div class="error-msg" id="err-empresa">⚠ Selecciona una empresa</div>
+      </div>
+
+      <!-- 2. ÁREA SOLICITANTE -->
+      <div class="form-section">
+        <div class="form-label">
+          <span class="ico">🏢</span> Área Solicitante <span class="required">*</span>
+        </div>
+        <select class="form-control" id="area" onchange="updateStep()">
+          <option value="">— Selecciona tu área —</option>
+          <optgroup label="── MODIPSA ──">
+            <option>Gerencia General</option>
+            <option>Sistemas / TI</option>
+            <option>Producción</option>
+            <option>Calidad</option>
+            <option>Mantenimiento</option>
+            <option>Logística</option>
+            <option>Almacén</option>
+            <option>Contabilidad</option>
+            <option>Finanzas</option>
+            <option>Recursos Humanos</option>
+            <option>Seguridad Industrial</option>
+            <option>Ventas / Comercial</option>
+            <option>Planeamiento</option>
+            <option>Compras / Adquisiciones</option>
+            <option>Exportaciones</option>
+            <option>Diseño</option>
+            <option>Desarrollo de Producto</option>
+            <option>Redes y Ciberseguridad</option>
+          </optgroup>
+          <optgroup label="── MASISAC ──">
+            <option>Gerencia MASISAC</option>
+            <option>Contabilidad MASISAC</option>
+            <option>Logística MASISAC</option>
+            <option>Almacén MASISAC</option>
+            <option>Recursos Humanos MASISAC</option>
+            <option>Finanzas MASISAC</option>
+            <option>Ventas MASISAC</option>
+            <option>Operaciones MASISAC</option>
+            <option>Sistemas MASISAC</option>
+          </optgroup>
+        </select>
+        <div class="error-msg" id="err-area">⚠ Selecciona un área</div>
+      </div>
+
+      <!-- 3. FECHA Y HORA -->
+      <div class="form-section">
+        <div class="form-label">
+          <span class="ico">📅</span> Fecha y Hora del Incidente <span class="required">*</span>
+        </div>
+        <div class="datetime-row">
+          <div>
+            <input type="date" class="form-control" id="fecha" onchange="updateStep()" />
+            <div class="form-hint">📆 Fecha</div>
+          </div>
+          <div>
+            <input type="time" class="form-control" id="hora" onchange="updateStep()" />
+            <div class="form-hint">🕐 Hora</div>
+          </div>
+        </div>
+        <div class="error-msg" id="err-fecha">⚠ Indica la fecha y hora</div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- 4. OBSERVACIÓN -->
+      <div class="form-section">
+        <div class="form-label">
+          <span class="ico">📝</span> Descripción / Observación <span class="required">*</span>
+        </div>
+        <textarea
+          class="form-control"
+          id="observacion"
+          placeholder="Cuéntanos qué está pasando... Sé lo más detallado posible: ¿qué equipo?, ¿qué mensaje de error aparece?, ¿desde cuándo?"
+          maxlength="500"
+          oninput="updateCharCount(); updateStep()"
+        ></textarea>
+        <div class="obs-footer">
+          <div class="form-hint">💡 Más detalle = solución más rápida</div>
+          <div class="char-count" id="charCount">0 / 500</div>
+        </div>
+        <div class="error-msg" id="err-obs">⚠ Escribe una descripción del problema</div>
+      </div>
+
+      <!-- SUBMIT -->
+      <button class="btn-submit" id="btnSubmit" onclick="submitForm()">
+        📨 Enviar Solicitud de Soporte
+      </button>
+      <div class="privacy-note">
+        🔒 Tu solicitud será atendida por el equipo de TI Pionier.<br>
+        Tiempo de respuesta según severidad asignada por el técnico.
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-screen" id="successView">
+      <div class="success-icon">✅</div>
+      <div class="success-title">¡Solicitud enviada!</div>
+      <div class="success-sub">Tu ticket ha sido registrado. El equipo de TI te contactará pronto.</div>
+      <div class="ticket-badge" id="ticketNumDisplay">INC-000000</div>
+      <div class="summary-box" id="summaryBox"></div>
+      <button class="btn-new" onclick="resetForm()">➕ Nueva Solicitud</button>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  PIONIER — <span>MODIPSA · MASISAC</span> — Soporte TI Helpdesk 2026
+</footer>
+
+<script>
+let empresa = 'MODIPSA';
+
+// Set defaults
+window.addEventListener('DOMContentLoaded', () => {
+  const now = new Date();
+  document.getElementById('fecha').value = now.toISOString().split('T')[0];
+  document.getElementById('hora').value = now.toTimeString().slice(0,5);
+  updateStep();
+});
+
+function selectChip(el, field) {
+  el.closest('.chip-group').querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  empresa = el.getAttribute('data-val');
+  document.getElementById('err-empresa').classList.remove('show');
+  updateStep();
+}
+
+function updateCharCount() {
+  const val = document.getElementById('observacion').value.length;
+  const el = document.getElementById('charCount');
+  el.textContent = `${val} / 500`;
+  el.className = 'char-count' + (val > 420 ? ' warn' : '');
+}
+
+function updateStep() {
+  const area = document.getElementById('area').value;
+  const fecha = document.getElementById('fecha').value;
+  const obs = document.getElementById('observacion').value.trim();
+
+  const s1 = empresa ? 'done' : '';
+  const s2 = area ? 'done' : '';
+  const s3 = fecha ? 'done' : '';
+  const s4 = obs.length >= 5 ? 'done' : '';
+
+  ['s1','s2','s3','s4'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    const vals = [s1,s2,s3,s4];
+    if (vals[i]) el.classList.add('done'); else el.classList.remove('done');
+  });
+  ['l1','l2','l3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    const vals = [s1,s2,s3];
+    if (vals[i]) el.classList.add('done'); else el.classList.remove('done');
+  });
+}
+
+function genId() {
+  return 'INC-' + String(Math.floor(Math.random() * 900000) + 100000);
+}
+
+function validate() {
+  let ok = true;
+  if (!empresa) {
+    document.getElementById('err-empresa').classList.add('show'); ok = false;
+  }
+  const area = document.getElementById('area').value;
+  if (!area) {
+    document.getElementById('area').classList.add('error');
+    document.getElementById('err-area').classList.add('show'); ok = false;
+  } else {
+    document.getElementById('area').classList.remove('error');
+    document.getElementById('err-area').classList.remove('show');
+  }
+  const fecha = document.getElementById('fecha').value;
+  const hora = document.getElementById('hora').value;
+  if (!fecha || !hora) {
+    document.getElementById('fecha').classList.toggle('error', !fecha);
+    document.getElementById('hora').classList.toggle('error', !hora);
+    document.getElementById('err-fecha').classList.add('show'); ok = false;
+  } else {
+    document.getElementById('fecha').classList.remove('error');
+    document.getElementById('hora').classList.remove('error');
+    document.getElementById('err-fecha').classList.remove('show');
+  }
+  const obs = document.getElementById('observacion').value.trim();
+  if (obs.length < 10) {
+    document.getElementById('observacion').classList.add('error');
+    document.getElementById('err-obs').classList.add('show'); ok = false;
+  } else {
+    document.getElementById('observacion').classList.remove('error');
+    document.getElementById('err-obs').classList.remove('show');
+  }
+  return ok;
+}
+
+function submitForm() {
+  if (!validate()) return;
+
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  btn.innerHTML = '⏳ Registrando...';
+
+  setTimeout(() => {
+    const id = genId();
+    const area = document.getElementById('area').value;
+    const fecha = document.getElementById('fecha').value;
+    const hora = document.getElementById('hora').value;
+    const obs = document.getElementById('observacion').value.trim();
+
+    // Save to localStorage (same key as helpdesk)
+    const tickets = JSON.parse(localStorage.getItem('pionier_tickets') || '[]');
+    const now = new Date().toISOString();
+    const fechaHora = `${fecha}T${hora}:00`;
+
+    // Mauro recibe y reasigna todas las solicitudes
+    const tecnico = 'Mauro';
+
+    tickets.push({
+      id,
+      tipo: 'Incidente',
+      tipoServicio: 'Presencial',
+      metodoRes: 'Presencial',
+      severidad: 'Media',
+      empresa,
+      sede: 'Huachipa',
+      area,
+      descripcion: obs,
+      prueba: 'No',
+      tecnico,
+      estado: 'Abierto',
+      createdAt: fechaHora,
+      updatedAt: now,
+      createdBy: `${empresa} — ${area}`,
+      resolvedAt: null,
+      files: [],
+      history: [{ action: 'Ticket creado vía formulario web', by: `${empresa} — ${area}`, at: now, type: 'create' }],
+      comments: []
+    });
+    localStorage.setItem('pionier_tickets', JSON.stringify(tickets));
+
+    // Show success
+    document.getElementById('ticketNumDisplay').textContent = id;
+    document.getElementById('summaryBox').innerHTML = `
+      <div class="summary-row"><span class="summary-key">🏭 Empresa</span><span class="summary-val">${empresa}</span></div>
+      <div class="summary-row"><span class="summary-key">🏢 Área</span><span class="summary-val">${area}</span></div>
+      <div class="summary-row"><span class="summary-key">📅 Fecha/Hora</span><span class="summary-val">${fecha} a las ${hora}</span></div>
+      <div class="summary-row"><span class="summary-key">📝 Observación</span><span class="summary-val">${obs.length > 80 ? obs.slice(0,80) + '…' : obs}</span></div>
+      <div class="summary-row"><span class="summary-key">👤 Recibe</span><span class="summary-val">Mauro Elías (Supervisor TI)</span></div>
+    `;
+    document.getElementById('formView').style.display = 'none';
+    document.getElementById('successView').style.display = 'block';
+  }, 900);
+}
+
+function resetForm() {
+  document.getElementById('formView').style.display = 'block';
+  document.getElementById('successView').style.display = 'none';
+  document.getElementById('area').value = '';
+  document.getElementById('observacion').value = '';
+  document.getElementById('charCount').textContent = '0 / 500';
+  document.getElementById('btnSubmit').disabled = false;
+  document.getElementById('btnSubmit').innerHTML = '📨 Enviar Solicitud de Soporte';
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  document.querySelector('.chip[data-val="MODIPSA"]').classList.add('selected');
+  empresa = 'MODIPSA';
+  const now = new Date();
+  document.getElementById('fecha').value = now.toISOString().split('T')[0];
+  document.getElementById('hora').value = now.toTimeString().slice(0,5);
+  updateStep();
+}
+</script>
+</body>
+</html>

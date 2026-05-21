@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pionier Helpdesk — Sistema de Soporte TI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Figtree:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg: #080808;
+    --bg2: #0f0f0f;
+    --bg3: #161616;
+    --bg4: #1e1e1e;
+    --border: #2a2a2a;
+    --border2: #333;
+    --yellow: #F5C400;
+    --yellow-dim: #c49b00;
+    --yellow-soft: rgba(245,196,0,0.12);
+    --yellow-glow: rgba(245,196,0,0.25);
+    --text: #e8e8e8;
+    --text2: #a0a0a0;
+    --text3: #606060;
+    --red: #ff4444;
+    --red-soft: rgba(255,68,68,0.15);
+    --green: #22c55e;
+    --green-soft: rgba(34,197,94,0.15);
+    --blue: #3b82f6;
+    --blue-soft: rgba(59,130,246,0.15);
+    --orange: #f97316;
+    --orange-soft: rgba(249,115,22,0.15);
+    --purple: #a855f7;
+    --sidebar-w: 240px;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Figtree', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--yellow-dim); }
+
+  /* ═══════════════ LOGIN ═══════════════ */
+  #loginScreen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .login-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 40px;
+    width: 100%; max-width: 400px;
+    box-shadow: 0 0 60px rgba(245,196,0,0.06);
+  }
+  .login-logo {
+    text-align: center; margin-bottom: 32px;
+  }
+  .login-logo .brand {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 36px; font-weight: 700;
+    color: var(--yellow);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+  .login-logo .subtitle {
+    font-size: 12px; color: var(--text3);
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .login-field { margin-bottom: 16px; }
+  .login-field label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 6px; letter-spacing: 1px; text-transform: uppercase; }
+  .login-field input {
+    width: 100%; padding: 12px 14px;
+    background: var(--bg4); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family: 'JetBrains Mono', monospace; font-size: 14px;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+  }
+  .login-field input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px var(--yellow-soft); }
+  .login-error { color: var(--red); font-size: 13px; margin-bottom: 12px; display: none; }
+  .btn-login {
+    width: 100%; padding: 13px;
+    background: var(--yellow); color: #000;
+    border: none; border-radius: var(--radius-sm);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; transition: transform .15s, box-shadow .15s;
+  }
+  .btn-login:hover { transform: translateY(-1px); box-shadow: 0 4px 20px var(--yellow-glow); }
+  .login-footer { text-align: center; margin-top: 24px; font-size: 12px; color: var(--text3); }
+
+  /* ═══════════════ LAYOUT ═══════════════ */
+  #app { display: none; }
+  #app.active { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w); min-height: 100vh;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+    transition: transform .3s;
+  }
+  .sidebar-brand {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-brand .brand {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--yellow); letter-spacing: 3px;
+  }
+  .sidebar-brand .tagline { font-size: 10px; color: var(--text3); letter-spacing: 1px; }
+  .sidebar-user {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .user-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--yellow); display: flex; align-items: center; justify-content: center;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; color: #000; font-size: 14px;
+    flex-shrink: 0;
+  }
+  .user-info .name { font-size: 13px; font-weight: 600; }
+  .user-info .role { font-size: 11px; color: var(--text3); }
+  .sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+  .nav-section { padding: 8px 20px 4px; font-size: 10px; color: var(--text3); letter-spacing: 1.5px; text-transform: uppercase; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px; cursor: pointer;
+    font-size: 14px; color: var(--text2);
+    transition: all .15s; border-left: 2px solid transparent;
+    position: relative;
+  }
+  .nav-item:hover { color: var(--text); background: var(--bg3); }
+  .nav-item.active { color: var(--yellow); background: var(--yellow-soft); border-left-color: var(--yellow); }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto; background: var(--red); color: #fff;
+    font-size: 10px; font-weight: 700;
+    padding: 1px 6px; border-radius: 10px; min-width: 18px; text-align: center;
+  }
+  .sidebar-bottom {
+    padding: 16px 20px; border-top: 1px solid var(--border);
+  }
+  .btn-logout {
+    width: 100%; padding: 9px;
+    background: transparent; border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); color: var(--text2);
+    font-size: 13px; cursor: pointer; transition: all .15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+  /* MAIN */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1; display: flex; flex-direction: column;
+    min-height: 100vh;
+  }
+  .topbar {
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 0 24px; height: 56px;
+    display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px; font-weight: 600; letter-spacing: 1px;
+    flex: 1;
+  }
+  .search-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg4); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 6px 12px;
+    width: 280px;
+  }
+  .search-bar input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-size: 13px; width: 100%;
+    font-family: 'Figtree', sans-serif;
+  }
+  .search-bar input::placeholder { color: var(--text3); }
+  .btn-new-ticket {
+    background: var(--yellow); color: #000;
+    border: none; border-radius: var(--radius-sm);
+    padding: 8px 16px; font-family: 'Rajdhani', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 1px;
+    cursor: pointer; white-space: nowrap;
+    transition: box-shadow .15s, transform .15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-new-ticket:hover { box-shadow: 0 2px 12px var(--yellow-glow); transform: translateY(-1px); }
+
+  .content { flex: 1; padding: 24px; overflow-y: auto; }
+
+  /* ═══════════════ VIEWS ═══════════════ */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ═══════════════ DASHBOARD ═══════════════ */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    transition: border-color .2s, transform .15s;
+    position: relative; overflow: hidden;
+  }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .kpi-card.yellow::before { background: var(--yellow); }
+  .kpi-card.red::before { background: var(--red); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.blue::before { background: var(--blue); }
+  .kpi-card.orange::before { background: var(--orange); }
+  .kpi-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .kpi-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .kpi-value { font-family: 'Rajdhani', sans-serif; font-size: 36px; font-weight: 700; line-height: 1; }
+  .kpi-card.yellow .kpi-value { color: var(--yellow); }
+  .kpi-card.red .kpi-value { color: var(--red); }
+  .kpi-card.green .kpi-value { color: var(--green); }
+  .kpi-card.blue .kpi-value { color: var(--blue); }
+  .kpi-card.orange .kpi-value { color: var(--orange); }
+  .kpi-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-bottom: 24px;
+  }
+  .chart-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .chart-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text2); margin-bottom: 16px;
+  }
+  .chart-wrap { position: relative; height: 220px; }
+
+  .critical-list { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px; font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ═══════════════ TABLE ═══════════════ */
+  .filters-bar {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .filter-select {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text);
+    padding: 7px 10px; font-size: 13px; cursor: pointer;
+    font-family: 'Figtree', sans-serif; outline: none;
+    transition: border-color .15s;
+    min-width: 140px;
+  }
+  .filter-select:focus { border-color: var(--yellow); }
+  .filter-input {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text);
+    padding: 7px 10px; font-size: 13px;
+    font-family: 'Figtree', sans-serif; outline: none;
+    transition: border-color .15s;
+  }
+  .filter-input:focus { border-color: var(--yellow); }
+  .btn-filter {
+    background: var(--bg4); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); color: var(--text2);
+    padding: 7px 14px; font-size: 13px; cursor: pointer;
+    transition: all .15s; font-family: 'Figtree', sans-serif;
+  }
+  .btn-filter:hover { border-color: var(--yellow); color: var(--yellow); }
+  .btn-filter.active { background: var(--yellow-soft); border-color: var(--yellow); color: var(--yellow); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: var(--bg4); padding: 10px 12px;
+    text-align: left; font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1px; color: var(--text3);
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td {
+    padding: 10px 12px; font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:hover td { background: var(--bg3); }
+  tr:last-child td { border-bottom: none; }
+  .ticket-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--yellow); font-weight: 500;
+    cursor: pointer;
+  }
+  .ticket-num:hover { text-decoration: underline; }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .badge-open { background: var(--blue-soft); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+  .badge-progress { background: var(--orange-soft); color: #fb923c; border: 1px solid rgba(249,115,22,.3); }
+  .badge-resolved { background: var(--green-soft); color: #4ade80; border: 1px solid rgba(34,197,94,.3); }
+  .badge-closed { background: #1a1a1a; color: var(--text3); border: 1px solid var(--border); }
+  .badge-reopen { background: rgba(168,85,247,.15); color: #c084fc; border: 1px solid rgba(168,85,247,.3); }
+  .badge-alta { background: var(--red-soft); color: #f87171; border: 1px solid rgba(255,68,68,.3); }
+  .badge-media { background: var(--orange-soft); color: #fb923c; border: 1px solid rgba(249,115,22,.3); }
+  .badge-baja { background: var(--green-soft); color: #4ade80; border: 1px solid rgba(34,197,94,.3); }
+  .badge-incidente { background: var(--red-soft); color: #f87171; border: 1px solid rgba(255,68,68,.2); }
+  .badge-evento { background: var(--blue-soft); color: #60a5fa; border: 1px solid rgba(59,130,246,.2); }
+  .sla-ok { color: var(--green); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .sla-warn { color: var(--orange); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .sla-expired { color: var(--red); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; }
+
+  /* ═══════════════ MODAL ═══════════════ */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 14px; width: 100%; max-width: 720px;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    animation: slideUp .2s ease;
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .modal-header {
+    padding: 20px 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; background: var(--bg2); z-index: 1;
+  }
+  .modal-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px; font-weight: 700; letter-spacing: 1px;
+  }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--bg4); border: 1px solid var(--border);
+    color: var(--text2); cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+  }
+  .modal-close:hover { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+  .modal-body { padding: 24px; }
+  .modal-lg { max-width: 900px; }
+
+  /* FORM */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label {
+    font-size: 12px; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 1px; font-weight: 500;
+  }
+  .form-label .req { color: var(--yellow); }
+  .form-control {
+    background: var(--bg4); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); color: var(--text);
+    padding: 9px 12px; font-size: 14px;
+    font-family: 'Figtree', sans-serif;
+    outline: none; transition: border-color .15s, box-shadow .15s;
+    width: 100%;
+  }
+  .form-control:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px var(--yellow-soft); }
+  .form-control option { background: var(--bg4); }
+  textarea.form-control { resize: vertical; min-height: 100px; }
+  .form-hint { font-size: 11px; color: var(--text3); }
+  .form-error { font-size: 11px; color: var(--red); display: none; }
+
+  .btn {
+    padding: 9px 18px; border-radius: var(--radius-sm);
+    font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 600;
+    letter-spacing: 1px; cursor: pointer; border: 1px solid transparent;
+    transition: all .15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--yellow); color: #000; }
+  .btn-primary:hover { box-shadow: 0 2px 12px var(--yellow-glow); }
+  .btn-secondary { background: var(--bg4); border-color: var(--border2); color: var(--text2); }
+  .btn-secondary:hover { border-color: var(--text2); color: var(--text); }
+  .btn-danger { background: var(--red-soft); border-color: rgba(255,68,68,.3); color: var(--red); }
+  .btn-danger:hover { background: rgba(255,68,68,.25); }
+  .btn-success { background: var(--green-soft); border-color: rgba(34,197,94,.3); color: var(--green); }
+  .btn-success:hover { background: rgba(34,197,94,.25); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .modal-footer {
+    padding: 16px 24px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  }
+
+  /* ═══════════════ TICKET DETAIL ═══════════════ */
+  .detail-grid {
+    display: grid; grid-template-columns: 1fr 340px; gap: 20px;
+  }
+  .detail-main { display: flex; flex-direction: column; gap: 16px; }
+  .detail-sidebar { display: flex; flex-direction: column; gap: 16px; }
+  .info-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+  }
+  .info-card-title {
+    font-size: 11px; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 1.5px;
+    margin-bottom: 12px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .info-row {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin-bottom: 10px; font-size: 13px;
+  }
+  .info-row:last-child { margin-bottom: 0; }
+  .info-key { color: var(--text3); min-width: 110px; flex-shrink: 0; font-size: 12px; }
+  .info-val { color: var(--text); font-weight: 500; }
+  .sla-big {
+    text-align: center; padding: 12px;
+    background: var(--bg4); border-radius: var(--radius-sm);
+    margin-bottom: 12px;
+  }
+  .sla-big .label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .sla-big .time { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; }
+
+  /* TIMELINE */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .timeline-item { display: flex; gap: 12px; position: relative; }
+  .timeline-item:not(:last-child)::before {
+    content: ''; position: absolute;
+    left: 15px; top: 30px; bottom: 0; width: 1px;
+    background: var(--border);
+  }
+  .timeline-dot {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--bg4); border: 2px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; flex-shrink: 0; z-index: 1;
+  }
+  .timeline-dot.yellow { border-color: var(--yellow); background: var(--yellow-soft); }
+  .timeline-dot.green { border-color: var(--green); background: var(--green-soft); }
+  .timeline-dot.red { border-color: var(--red); background: var(--red-soft); }
+  .timeline-dot.blue { border-color: var(--blue); background: var(--blue-soft); }
+  .timeline-content { flex: 1; padding-bottom: 16px; }
+  .timeline-text { font-size: 13px; color: var(--text); }
+  .timeline-time { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+
+  /* ACTIONS */
+  .actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+  /* COMMENT BOX */
+  .comment-box { display: flex; flex-direction: column; gap: 8px; }
+
+  /* FILE ATTACH */
+  .file-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .file-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg4); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 6px 10px; font-size: 12px;
+  }
+  .file-item a { color: var(--yellow); text-decoration: none; }
+  .file-item a:hover { text-decoration: underline; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--text3);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; opacity: .4; }
+  .empty-state p { font-size: 14px; }
+
+  /* SEARCH RESULTS */
+  .search-results {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+
+  /* REPORT */
+  .report-controls {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .report-table-wrap {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    overflow-x: auto;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .charts-grid { grid-template-columns: 1fr; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 0 16px; }
+    .content { padding: 16px; }
+    .search-bar { width: 160px; }
+  }
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .search-bar { display: none; }
+  }
+
+  .hamburger {
+    display: none; background: none; border: none; color: var(--text);
+    font-size: 20px; cursor: pointer; padding: 4px;
+  }
+  @media (max-width: 900px) { .hamburger { display: block; } }
+
+  .pulse { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  .tag-prueba {
+    background: rgba(168,85,247,.15); color: #c084fc;
+    border: 1px solid rgba(168,85,247,.3);
+    font-size: 10px; padding: 1px 6px; border-radius: 10px;
+    font-weight: 600; vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="brand">PIONIER</div>
+      <div class="subtitle">Sistema de Soporte TI — Helpdesk</div>
+    </div>
+    <div class="login-field">
+      <label>Usuario</label>
+      <input type="text" id="loginUser" placeholder="Ingrese su nombre de usuario" />
+    </div>
+    <div class="login-field">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" placeholder="••••••••••" />
+    </div>
+    <div class="login-error" id="loginError">❌ Usuario o contraseña incorrectos</div>
+    <button class="btn-login" onclick="doLogin()">INGRESAR AL SISTEMA</button>
+    <div class="login-footer">MODIPSA · MASISAC — TI Helpdesk v2.0</div>
+  </div>
+</div>
+
+<!-- ═══════════ APP ═══════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand">PIONIER</div>
+      <div class="tagline">HELPDESK SISTEMA TI</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <div class="user-info">
+        <div class="name" id="userNameDisplay">—</div>
+        <div class="role" id="userRoleDisplay">—</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Principal</div>
+      <div class="nav-item active" onclick="navigate('dashboard')">
+        <span class="icon">📊</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="navigate('tickets')">
+        <span class="icon">🎫</span> Tickets
+        <span class="nav-badge" id="openBadge">0</span>
+      </div>
+      <div class="nav-section">Acciones</div>
+      <div class="nav-item" onclick="openNewTicket()">
+        <span class="icon">➕</span> Nuevo Ticket
+      </div>
+      <div class="nav-item" onclick="navigate('search')">
+        <span class="icon">🔍</span> Búsqueda Global
+      </div>
+      <div class="nav-section">Análisis</div>
+      <div class="nav-item" onclick="navigate('report')">
+        <span class="icon">📈</span> Reportes
+      </div>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="btn-logout" onclick="doLogout()">🚪 Cerrar Sesión</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Buscar tickets..." id="globalSearchInput" oninput="quickSearch(this.value)" />
+      </div>
+      <button class="btn-new-ticket" onclick="openNewTicket()">➕ Nuevo Ticket</button>
+    </header>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">📍 Tickets por Sede</div>
+            <div class="chart-wrap"><canvas id="chartSede"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">👤 Tickets por Técnico</div>
+            <div class="chart-wrap"><canvas id="chartTecnico"></canvas></div>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">📅 Tickets por Estado</div>
+            <div class="chart-wrap"><canvas id="chartEstado"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">⚡ Tickets por Severidad</div>
+            <div class="chart-wrap"><canvas id="chartSev"></canvas></div>
+          </div>
+        </div>
+        <div class="critical-list">
+          <div class="section-title">🔴 Tickets Críticos Pendientes</div>
+          <div id="criticalList"></div>
+        </div>
+      </div>
+
+      <!-- TICKETS LIST -->
+      <div class="view" id="view-tickets">
+        <div class="filters-bar">
+          <select class="filter-select" id="fEstado" onchange="renderTicketList()">
+            <option value="">Todos los estados</option>
+            <option value="Abierto">Abierto</option>
+            <option value="En progreso">En progreso</option>
+            <option value="Resuelto">Resuelto</option>
+            <option value="Cerrado">Cerrado</option>
+            <option value="Reabierto">Reabierto</option>
+          </select>
+          <select class="filter-select" id="fSev" onchange="renderTicketList()">
+            <option value="">Toda severidad</option>
+            <option value="Alta">Alta</option>
+            <option value="Media">Media</option>
+            <option value="Baja">Baja</option>
+          </select>
+          <select class="filter-select" id="fSede" onchange="renderTicketList()">
+            <option value="">Toda sede</option>
+            <option value="Huachipa">Huachipa</option>
+            <option value="Campoy">Campoy</option>
+            <option value="Zárate">Zárate</option>
+            <option value="Azángaro">Azángaro</option>
+            <option value="Jicamarca">Jicamarca</option>
+            <option value="Tiendas">Tiendas</option>
+          </select>
+          <select class="filter-select" id="fTecnico" onchange="renderTicketList()">
+            <option value="">Todos los técnicos</option>
+            <option value="Hamilton">Hamilton (Jamilthon)</option>
+            <option value="Daniel">Daniel Guerrero</option>
+            <option value="Antony">Antony Chilquillo</option>
+            <option value="Miguel">Miguel Hernández</option>
+            <option value="Claudia">Claudia López</option>
+            <option value="Franco">Franco Vásquez</option>
+            <option value="Mauro">Mauro Elías</option>
+            <option value="Christian">Christian Lezma</option>
+            <option value="Jaime">Jaime Halire</option>
+            <option value="Jean">Jean Sánchez</option>
+            <option value="Luis">Luis Palomino</option>
+            <option value="Carlos">Carlos Salas</option>
+            <option value="Saul">Saul Tapia</option>
+            <option value="Rigoberto">Rigoberto Timaná</option>
+            <option value="Jhan">Jhan Guevara</option>
+            <option value="Owen">Owen Rojas</option>
+            <option value="Alex">Alex Aguirre</option>
+            <option value="Wilder">Wilder Rojas</option>
+            <option value="Cristian">Cristian Huamán</option>
+            <option value="Claudio">Claudio Barahona</option>
+            <option value="Carla">Carla Arce</option>
+          </select>
+          <select class="filter-select" id="fEmpresa" onchange="renderTicketList()">
+            <option value="">Toda empresa</option>
+            <option value="MODIPSA">MODIPSA</option>
+            <option value="MASISAC">MASISAC</option>
+          </select>
+          <input type="date" class="filter-input" id="fFecha" onchange="renderTicketList()" />
+          <button class="btn-filter" onclick="clearFilters()">✕ Limpiar</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>N° Ticket</th>
+                <th>Tipo</th>
+                <th>Empresa</th>
+                <th>Sede</th>
+                <th>Área</th>
+                <th>Severidad</th>
+                <th>Técnico</th>
+                <th>Estado</th>
+                <th>SLA</th>
+                <th>Creado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="ticketTableBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="empty-state" style="display:none">
+          <div class="icon">🎫</div>
+          <p>No se encontraron tickets con los filtros aplicados</p>
+        </div>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="view" id="view-search">
+        <div style="margin-bottom:16px">
+          <input type="text" class="form-control" id="searchBigInput" placeholder="Buscar por número de ticket, descripción, área, técnico..."
+            oninput="doSearch(this.value)" style="font-size:16px;padding:14px 16px;" />
+        </div>
+        <div id="searchResults"></div>
+      </div>
+
+      <!-- REPORT -->
+      <div class="view" id="view-report">
+        <div class="report-controls">
+          <label style="font-size:13px;color:var(--text2)">Desde:</label>
+          <input type="date" class="filter-input" id="rFechaDesde" />
+          <label style="font-size:13px;color:var(--text2)">Hasta:</label>
+          <input type="date" class="filter-input" id="rFechaHasta" />
+          <select class="filter-select" id="rEstado">
+            <option value="">Todos los estados</option>
+            <option value="Abierto">Abierto</option>
+            <option value="En progreso">En progreso</option>
+            <option value="Resuelto">Resuelto</option>
+            <option value="Cerrado">Cerrado</option>
+          </select>
+          <select class="filter-select" id="rEmpresa">
+            <option value="">Toda empresa</option>
+            <option value="MODIPSA">MODIPSA</option>
+            <option value="MASISAC">MASISAC</option>
+          </select>
+          <button class="btn btn-primary" onclick="generateReport()">🔍 Generar</button>
+          <button class="btn btn-success" onclick="exportToCSV()">📥 Exportar CSV/Excel</button>
+        </div>
+        <div class="report-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>N° Ticket</th><th>Tipo</th><th>Empresa</th><th>Sede</th><th>Área</th>
+                <th>Severidad</th><th>Técnico</th><th>Estado</th><th>SLA</th>
+                <th>Creado</th><th>Resuelto</th><th>¿Prueba?</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+          <div id="reportEmpty" class="empty-state" style="display:none">
+            <div class="icon">📊</div>
+            <p>Genera un reporte aplicando los filtros</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════ MODAL NUEVO TICKET ═══════════ -->
+<div class="modal-overlay" id="modalNew">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">➕ Crear Nuevo Ticket</div>
+      <button class="modal-close" onclick="closeModal('modalNew')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Tipo <span class="req">*</span></label>
+          <select class="form-control" id="nTipo">
+            <option value="Incidente">Incidente</option>
+            <option value="Evento">Evento</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo de Servicio <span class="req">*</span></label>
+          <select class="form-control" id="nTipoServicio">
+            <option value="Remoto">Remoto</option>
+            <option value="Presencial">Presencial</option>
+            <option value="Evento">Evento</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Método de Resolución</label>
+          <select class="form-control" id="nMetodoRes">
+            <option value="Remoto">Remoto</option>
+            <option value="Presencial">Presencial</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Severidad <span class="req">*</span></label>
+          <select class="form-control" id="nSev">
+            <option value="Alta">🔴 Alta (SLA: 2h)</option>
+            <option value="Media" selected>🟡 Media (SLA: 4h)</option>
+            <option value="Baja">🟢 Baja (SLA: 8h)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Empresa <span class="req">*</span></label>
+          <select class="form-control" id="nEmpresa">
+            <option value="MODIPSA">MODIPSA</option>
+            <option value="MASISAC">MASISAC</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sede / Planta <span class="req">*</span></label>
+          <select class="form-control" id="nSede" onchange="autoAssign()">
+            <option value="Huachipa">Huachipa</option>
+            <option value="Campoy">Campoy</option>
+            <option value="Zárate">Zárate</option>
+            <option value="Azángaro">Azángaro</option>
+            <option value="Jicamarca">Jicamarca</option>
+            <option value="Tiendas">Tiendas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Área Solicitante <span class="req">*</span></label>
+          <select class="form-control" id="nArea">
+            <optgroup label="── MODIPSA ──">
+              <option>Gerencia General</option>
+              <option>Sistemas / TI</option>
+              <option>Producción</option>
+              <option>Calidad</option>
+              <option>Mantenimiento</option>
+              <option>Logística</option>
+              <option>Almacén</option>
+              <option>Contabilidad</option>
+              <option>Finanzas</option>
+              <option>Recursos Humanos</option>
+              <option>Seguridad Industrial</option>
+              <option>Ventas / Comercial</option>
+              <option>Planeamiento</option>
+              <option>Compras / Adquisiciones</option>
+              <option>Exportaciones</option>
+              <option>Diseño</option>
+              <option>Desarrollo de Producto</option>
+              <option>Redes y Ciberseguridad</option>
+            </optgroup>
+            <optgroup label="── MASISAC ──">
+              <option>Gerencia MASISAC</option>
+              <option>Contabilidad MASISAC</option>
+              <option>Logística MASISAC</option>
+              <option>Almacén MASISAC</option>
+              <option>Recursos Humanos MASISAC</option>
+              <option>Finanzas MASISAC</option>
+              <option>Ventas MASISAC</option>
+              <option>Operaciones MASISAC</option>
+              <option>Sistemas MASISAC</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Técnico Asignado</label>
+          <select class="form-control" id="nTecnico">
+            <option value="Hamilton">Jamilthon Sánchez — Asistente TI</option>
+            <option value="Daniel">Daniel Guerrero — Analista de Soporte</option>
+            <option value="Antony">Antony Chilquillo — Administrador de Red</option>
+            <option value="Miguel">Miguel Hernández — Programador</option>
+            <option value="Claudia">Claudia López — Desarrollador Web</option>
+            <option value="Franco">Franco Vásquez — Analista de Soporte</option>
+            <option value="Mauro">Mauro Elías — Supervisor TI</option>
+            <option value="Christian">Christian Lezma — Asistente Soporte Técnico</option>
+            <option value="Jaime">Jaime Halire — Programador</option>
+            <option value="Jean">Jean Sánchez — Desarrollador Web</option>
+            <option value="Luis">Luis Palomino — Analista Programador</option>
+            <option value="Carlos">Carlos Salas — Coordinador Desarrollo SW</option>
+            <option value="Saul">Saul Tapia — Programador</option>
+            <option value="Rigoberto">Rigoberto Timaná — Desarrollador Web</option>
+            <option value="Jhan">Jhan Guevara — Programador</option>
+            <option value="Owen">Owen Rojas — Analista de Datos</option>
+            <option value="Alex">Alex Aguirre — Asistente Soporte Técnico</option>
+            <option value="Wilder">Wilder Rojas — Desarrollador Web</option>
+            <option value="Cristian">Cristian Huamán — Asistente Ciberseguridad</option>
+            <option value="Claudio">Claudio Barahona — Programador ERP</option>
+            <option value="Carla">Carla Arce — Programadora</option>
+          </select>
+          <div class="form-hint" id="techHint">Auto-asignado según sede</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">¿Ticket de Prueba?</label>
+          <select class="form-control" id="nPrueba">
+            <option value="No">No</option>
+            <option value="Sí">Sí</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Descripción del Problema <span class="req">*</span></label>
+          <textarea class="form-control" id="nDesc" placeholder="Describa detalladamente el problema o solicitud..."></textarea>
+          <div class="form-error" id="nDescError">⚠ La descripción es requerida</div>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Adjuntar Archivo (opcional)</label>
+          <input type="file" class="form-control" id="nFile" onchange="readFile(this)" accept="image/*,.pdf,.doc,.docx,.xlsx,.txt" />
+          <div class="form-hint">Máx. 5MB — imágenes, PDF, Office, txt</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalNew')">Cancelar</button>
+      <button class="btn btn-primary" onclick="createTicket()">✅ Crear Ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MODAL DETALLE TICKET ═══════════ -->
+<div class="modal-overlay" id="modalDetail">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="detailNum">INC-000000</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px" id="detailCreated"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalDetail')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid">
+        <div class="detail-main">
+          <!-- Acciones de estado -->
+          <div class="info-card">
+            <div class="info-card-title">⚡ Acciones Rápidas</div>
+            <div class="actions-row" id="detailActions"></div>
+          </div>
+          <!-- Descripción -->
+          <div class="info-card">
+            <div class="info-card-title">📋 Descripción del Problema</div>
+            <div id="detailDesc" style="font-size:14px;line-height:1.6;color:var(--text)"></div>
+          </div>
+          <!-- Reasignar -->
+          <div class="info-card">
+            <div class="info-card-title">🔁 Reasignar Técnico</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select class="form-control" id="detailReasign" style="flex:1">
+                <option value="Hamilton">Jamilthon Sánchez — Asistente TI</option>
+                <option value="Daniel">Daniel Guerrero — Analista de Soporte</option>
+                <option value="Antony">Antony Chilquillo — Administrador de Red</option>
+                <option value="Miguel">Miguel Hernández — Programador</option>
+                <option value="Claudia">Claudia López — Desarrollador Web</option>
+                <option value="Franco">Franco Vásquez — Analista de Soporte</option>
+                <option value="Mauro">Mauro Elías — Supervisor TI</option>
+                <option value="Christian">Christian Lezma — Asistente Soporte Técnico</option>
+                <option value="Jaime">Jaime Halire — Programador</option>
+                <option value="Jean">Jean Sánchez — Desarrollador Web</option>
+                <option value="Luis">Luis Palomino — Analista Programador</option>
+                <option value="Carlos">Carlos Salas — Coordinador Desarrollo SW</option>
+                <option value="Saul">Saul Tapia — Programador</option>
+                <option value="Rigoberto">Rigoberto Timaná — Desarrollador Web</option>
+                <option value="Jhan">Jhan Guevara — Programador</option>
+                <option value="Owen">Owen Rojas — Analista de Datos</option>
+                <option value="Alex">Alex Aguirre — Asistente Soporte Técnico</option>
+                <option value="Wilder">Wilder Rojas — Desarrollador Web</option>
+                <option value="Cristian">Cristian Huamán — Asistente Ciberseguridad</option>
+                <option value="Claudio">Claudio Barahona — Programador ERP</option>
+                <option value="Carla">Carla Arce — Programadora</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" onclick="reasignarTecnico()">Reasignar</button>
+            </div>
+          </div>
+          <!-- Adjuntos -->
+          <div class="info-card" id="attachCard">
+            <div class="info-card-title">📎 Archivos Adjuntos</div>
+            <div id="detailFiles"></div>
+            <div style="margin-top:8px">
+              <input type="file" class="form-control" id="detailFileInput" onchange="addFileToTicket(this)" accept="image/*,.pdf,.doc,.docx,.xlsx,.txt" />
+            </div>
+          </div>
+          <!-- Comentarios -->
+          <div class="info-card">
+            <div class="info-card-title">💬 Agregar Comentario / Nota</div>
+            <div class="comment-box">
+              <textarea class="form-control" id="commentText" placeholder="Escriba una nota o comentario..." style="min-height:70px"></textarea>
+              <div style="display:flex;justify-content:flex-end">
+                <button class="btn btn-primary btn-sm" onclick="addComment()">Agregar Nota</button>
+              </div>
+            </div>
+          </div>
+          <!-- Timeline -->
+          <div class="info-card">
+            <div class="info-card-title">📜 Historial de Actividad</div>
+            <div class="timeline" id="detailTimeline"></div>
+          </div>
+        </div>
+        <div class="detail-sidebar">
+          <!-- SLA -->
+          <div class="info-card">
+            <div class="info-card-title">⏱ SLA</div>
+            <div class="sla-big">
+              <div class="label">Tiempo Restante</div>
+              <div class="time sla-ok" id="detailSlaTime">—</div>
+            </div>
+            <div id="detailSlaBar"></div>
+          </div>
+          <!-- Info -->
+          <div class="info-card">
+            <div class="info-card-title">📌 Información del Ticket</div>
+            <div id="detailInfo"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TOAST ═══════════ -->
+<div id="toast" style="
+  position:fixed;bottom:24px;right:24px;z-index:9999;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:10px;padding:12px 18px;
+  font-size:14px;display:none;
+  box-shadow:0 4px 20px rgba(0,0,0,0.4);
+  animation:slideUp .2s ease;
+  max-width:320px;
+"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA & CONFIG
+// ═══════════════════════════════════════════════════════════
+
+const USERS = {
+  'hamilton':  { pass: 'pionier2026', name: 'Jamilthon N. Sánchez Najarro',    role: 'Asistente TI',                        avatar: 'JS', tecnico: 'Hamilton' },
+  'daniel':    { pass: 'pionier2026', name: 'Daniel R. Guerrero Trejo',         role: 'Analista de Soporte',                 avatar: 'DG', tecnico: 'Daniel' },
+  'antony':    { pass: 'pionier2026', name: 'Antony M. Chilquillo Durán',       role: 'Administrador de Red',                avatar: 'AC', tecnico: 'Antony' },
+  'miguel':    { pass: 'pionier2026', name: 'Miguel S. Hernández Ubillus',      role: 'Programador',                         avatar: 'MH', tecnico: 'Miguel' },
+  'claudia':   { pass: 'pionier2026', name: 'Claudia M. López Mego',            role: 'Desarrollador Web',                   avatar: 'CL', tecnico: 'Claudia' },
+  'franco':    { pass: 'pionier2026', name: 'Franco Vásquez Núñez',             role: 'Analista de Soporte',                 avatar: 'FV', tecnico: 'Franco' },
+  'mauro':     { pass: 'pionier2026', name: 'Mauro A. Elías Ortiz',             role: 'Supervisor TI — acceso total',        avatar: 'ME', tecnico: 'Mauro' },
+  'christian': { pass: 'pionier2026', name: 'Christian L. Lezma Tapia',         role: 'Asistente de Soporte Técnico',        avatar: 'CT', tecnico: 'Christian' },
+  'jaime':     { pass: 'pionier2026', name: 'Jaime A. Halire Huamán',           role: 'Programador',                         avatar: 'JH', tecnico: 'Jaime' },
+  'jean':      { pass: 'pionier2026', name: 'Jean C. Sánchez Martínez',         role: 'Desarrollador Web',                   avatar: 'JC', tecnico: 'Jean' },
+  'luis':      { pass: 'pionier2026', name: 'Luis IV Palomino Vargas',           role: 'Analista Programador',                avatar: 'LP', tecnico: 'Luis' },
+  'carlos':    { pass: 'pionier2026', name: 'Carlos A. Salas Cueva',            role: 'Coordinador Desarrollo SW y Web',     avatar: 'CS', tecnico: 'Carlos' },
+  'saul':      { pass: 'pionier2026', name: 'Saul W. Tapia Martínez',           role: 'Programador',                         avatar: 'ST', tecnico: 'Saul' },
+  'rigoberto': { pass: 'pionier2026', name: 'Rigoberto G. Timaná Gutiérrez',    role: 'Desarrollador Web',                   avatar: 'RT', tecnico: 'Rigoberto' },
+  'jhan':      { pass: 'pionier2026', name: 'Jhan C. Guevara Fustamante',       role: 'Programador',                         avatar: 'JG', tecnico: 'Jhan' },
+  'owen':      { pass: 'pionier2026', name: 'Owen R. Rojas Ríos',               role: 'Analista de Datos',                   avatar: 'OR', tecnico: 'Owen' },
+  'alex':      { pass: 'pionier2026', name: 'Alex Aguirre Curinuqui',           role: 'Asistente de Soporte Técnico',        avatar: 'AA', tecnico: 'Alex' },
+  'wilder':    { pass: 'pionier2026', name: 'Wilder E. Rojas Marín',            role: 'Desarrollador Web',                   avatar: 'WR', tecnico: 'Wilder' },
+  'cristian':  { pass: 'pionier2026', name: 'Cristian E. Huamán León',          role: 'Asistente de Ciberseguridad',         avatar: 'CH', tecnico: 'Cristian' },
+  'claudio':   { pass: 'pionier2026', name: 'Claudio J. Barahona Chunga',       role: 'Programador ERP',                     avatar: 'CB', tecnico: 'Claudio' },
+  'carla':     { pass: 'pionier2026', name: 'Carla F. Arce Ampuero',            role: 'Programadora',                        avatar: 'CA', tecnico: 'Carla' },
+  'admin':     { pass: 'pionier2026', name: 'Administrador',                    role: 'Admin del Sistema',                   avatar: 'AD', tecnico: null }
+};
+
+const SLA_HOURS = { Alta: 2, Media: 4, Baja: 8 };
+
+const ASSIGN_MAP = {
+  Huachipa: 'Hamilton', Campoy: 'Hamilton',
+  Zárate: 'Alex', Azángaro: 'Alex', Jicamarca: 'Alex', Tiendas: 'Cristian'
+};
+
+let currentUser = null;
+let currentTicketId = null;
+let slaInterval = null;
+let newFileData = null;
+let charts = {};
+
+// ═══════════════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════════════
+function getTickets() { return JSON.parse(localStorage.getItem('pionier_tickets') || '[]'); }
+function saveTickets(t) { localStorage.setItem('pionier_tickets', JSON.stringify(t)); }
+
+function genId(tipo) {
+  const prefix = tipo === 'Evento' ? 'EVE' : 'INC';
+  const n = String(Math.floor(Math.random() * 900000) + 100000);
+  return `${prefix}-${n}`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════════
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim().toLowerCase();
+  const p = document.getElementById('loginPass').value.trim();
+  const err = document.getElementById('loginError');
+
+  if (USERS[u] && USERS[u].pass === p) {
+    currentUser = { username: u, ...USERS[u] };
+    err.style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').classList.add('active');
+    document.getElementById('userAvatar').textContent = currentUser.avatar;
+    document.getElementById('userNameDisplay').textContent = currentUser.name;
+    document.getElementById('userRoleDisplay').textContent = currentUser.role;
+    loadDashboard();
+    startSlaTimer();
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+document.getElementById('loginUser').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function doLogout() {
+  if (slaInterval) clearInterval(slaInterval);
+  currentUser = null;
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+const VIEW_TITLES = { dashboard: 'Dashboard', tickets: 'Lista de Tickets', search: 'Búsqueda Global', report: 'Reportes' };
+
+function navigate(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelector(`[onclick="navigate('${view}')"]`)?.classList.add('active');
+  document.getElementById('topbarTitle').textContent = VIEW_TITLES[view] || view;
+
+  if (view === 'dashboard') loadDashboard();
+  if (view === 'tickets') renderTicketList();
+  if (view === 'report') { document.getElementById('reportEmpty').style.display = 'block'; }
+
+  // close sidebar on mobile
+  if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+// ═══════════════════════════════════════════════════════════
+// SLA
+// ═══════════════════════════════════════════════════════════
+function startSlaTimer() {
+  if (slaInterval) clearInterval(slaInterval);
+  slaInterval = setInterval(() => {
+    updateSlaDisplays();
+    updateOpenBadge();
+  }, 10000);
+  updateSlaDisplays();
+  updateOpenBadge();
+}
+
+function slaRemaining(ticket) {
+  if (['Resuelto', 'Cerrado'].includes(ticket.estado)) return null;
+  const slaMs = (SLA_HOURS[ticket.severidad] || 4) * 3600000;
+  const created = new Date(ticket.createdAt).getTime();
+  const elapsed = Date.now() - created;
+  return slaMs - elapsed;
+}
+
+function formatSla(ms) {
+  if (ms === null) return '—';
+  if (ms <= 0) return 'VENCIDO';
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  return `${h}h ${String(m).padStart(2,'0')}m`;
+}
+
+function slaClass(ms) {
+  if (ms === null) return 'sla-ok';
+  if (ms <= 0) return 'sla-expired';
+  if (ms < 1800000) return 'sla-expired';
+  if (ms < 3600000) return 'sla-warn';
+  return 'sla-ok';
+}
+
+function updateSlaDisplays() {
+  document.querySelectorAll('[data-sla]').forEach(el => {
+    const id = el.getAttribute('data-sla');
+    const tickets = getTickets();
+    const t = tickets.find(x => x.id === id);
+    if (!t) return;
+    const rem = slaRemaining(t);
+    el.textContent = formatSla(rem);
+    el.className = slaClass(rem);
+  });
+}
+
+function updateOpenBadge() {
+  const tickets = getTickets();
+  const open = tickets.filter(t => !['Resuelto','Cerrado'].includes(t.estado)).length;
+  document.getElementById('openBadge').textContent = open;
+}
+
+// ═══════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════
+function loadDashboard() {
+  const tickets = getTickets();
+  const today = new Date().toDateString();
+
+  const abiertos = tickets.filter(t => t.estado === 'Abierto').length;
+  const enProgreso = tickets.filter(t => t.estado === 'En progreso').length;
+  const resueltoHoy = tickets.filter(t => t.estado === 'Resuelto' && new Date(t.updatedAt).toDateString() === today).length;
+  const vencidos = tickets.filter(t => !['Resuelto','Cerrado'].includes(t.estado) && slaRemaining(t) !== null && slaRemaining(t) <= 0).length;
+  const total = tickets.length;
+  const prueba = tickets.filter(t => t.prueba === 'Sí').length;
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-card yellow">
+      <div class="kpi-label">Tickets Abiertos</div>
+      <div class="kpi-value">${abiertos}</div>
+      <div class="kpi-sub">Pendientes de atención</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">En Progreso</div>
+      <div class="kpi-value">${enProgreso}</div>
+      <div class="kpi-sub">Siendo atendidos</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Resueltos Hoy</div>
+      <div class="kpi-value">${resueltoHoy}</div>
+      <div class="kpi-sub">Cerrados en la fecha</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">SLA Vencidos</div>
+      <div class="kpi-value">${vencidos}</div>
+      <div class="kpi-sub">Requieren atención urgente</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Total Tickets</div>
+      <div class="kpi-value">${total}</div>
+      <div class="kpi-sub">${prueba} de prueba</div>
+    </div>
+  `;
+
+  renderCharts(tickets);
+  renderCritical(tickets);
+  updateOpenBadge();
+}
+
+function renderCharts(tickets) {
+  const yellow = '#F5C400';
+  const ChartDefaults = {
+    plugins: { legend: { labels: { color: '#a0a0a0', font: { family: 'Figtree' } } } }
+  };
+
+  // Sede
+  const sedes = ['Huachipa','Campoy','Zárate','Azángaro','Jicamarca','Tiendas'];
+  const sedeData = sedes.map(s => tickets.filter(t => t.sede === s).length);
+  renderChart('chartSede', 'bar', sedes, sedeData, ['#F5C400','#e0b000','#3b82f6','#a855f7','#22c55e','#f97316']);
+
+  // Técnico
+  const tecnicos = ['Hamilton','Daniel','Antony','Miguel','Claudia','Franco','Mauro','Christian','Jaime','Jean','Luis','Carlos','Saul','Rigoberto','Jhan','Owen','Alex','Wilder','Cristian','Claudio','Carla'];
+  const tecData = tecnicos.map(t => tickets.filter(x => x.tecnico === t).length);
+  renderChart('chartTecnico', 'bar', tecnicos, tecData, '#3b82f6');
+
+  // Estado
+  const estados = ['Abierto','En progreso','Resuelto','Cerrado','Reabierto'];
+  const estData = estados.map(e => tickets.filter(t => t.estado === e).length);
+  renderChart('chartEstado', 'doughnut', estados, estData, ['#3b82f6','#f97316','#22c55e','#606060','#a855f7']);
+
+  // Severidad
+  const sevs = ['Alta','Media','Baja'];
+  const sevData = sevs.map(s => tickets.filter(t => t.severidad === s).length);
+  renderChart('chartSev', 'doughnut', sevs, sevData, ['#ff4444','#f97316','#22c55e']);
+}
+
+function renderChart(id, type, labels, data, colors) {
+  const ctx = document.getElementById(id).getContext('2d');
+  if (charts[id]) charts[id].destroy();
+  const bgColors = Array.isArray(colors) ? colors : Array(labels.length).fill(colors);
+  charts[id] = new Chart(ctx, {
+    type,
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: bgColors.map(c => c + (type === 'bar' ? '99' : 'dd')),
+        borderColor: bgColors,
+        borderWidth: 1,
+        borderRadius: type === 'bar' ? 4 : 0
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#a0a0a0', font: { family: 'Figtree', size: 11 } } }
+      },
+      scales: type === 'bar' ? {
+        x: { ticks: { color: '#606060' }, grid: { color: '#1e1e1e' } },
+        y: { ticks: { color: '#606060' }, grid: { color: '#1e1e1e' }, beginAtZero: true }
+      } : {}
+    }
+  });
+}
+
+function renderCritical(tickets) {
+  const critical = tickets.filter(t =>
+    t.severidad === 'Alta' && !['Resuelto','Cerrado'].includes(t.estado)
+  ).sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+  const el = document.getElementById('criticalList');
+  if (!critical.length) {
+    el.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3);font-size:14px">✅ No hay tickets críticos pendientes</div>';
+    return;
+  }
+  el.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>N° Ticket</th><th>Empresa</th><th>Sede</th><th>Descripción</th><th>Técnico</th><th>SLA</th><th>Estado</th></tr></thead>
+    <tbody>${critical.map(t => {
+      const rem = slaRemaining(t);
+      return `<tr>
+        <td><span class="ticket-num" onclick="openDetail('${t.id}')">${t.id}</span></td>
+        <td>${t.empresa}</td>
+        <td>${t.sede}</td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.descripcion}</td>
+        <td>${t.tecnico}</td>
+        <td><span class="${slaClass(rem)}" data-sla="${t.id}">${formatSla(rem)}</span></td>
+        <td>${statusBadge(t.estado)}</td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// TICKET LIST
+// ═══════════════════════════════════════════════════════════
+function renderTicketList() {
+  const tickets = getTickets();
+  const fEstado = document.getElementById('fEstado').value;
+  const fSev = document.getElementById('fSev').value;
+  const fSede = document.getElementById('fSede').value;
+  const fTecnico = document.getElementById('fTecnico').value;
+  const fEmpresa = document.getElementById('fEmpresa').value;
+  const fFecha = document.getElementById('fFecha').value;
+
+  let filtered = tickets;
+  if (fEstado) filtered = filtered.filter(t => t.estado === fEstado);
+  if (fSev) filtered = filtered.filter(t => t.severidad === fSev);
+  if (fSede) filtered = filtered.filter(t => t.sede === fSede);
+  if (fTecnico) filtered = filtered.filter(t => t.tecnico && t.tecnico.toLowerCase().includes(fTecnico.toLowerCase()));
+  if (fEmpresa) filtered = filtered.filter(t => t.empresa === fEmpresa);
+  if (fFecha) filtered = filtered.filter(t => t.createdAt.startsWith(fFecha));
+
+  filtered = filtered.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const tbody = document.getElementById('ticketTableBody');
+  const empty = document.getElementById('emptyState');
+
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = filtered.map(t => {
+    const rem = slaRemaining(t);
+    return `<tr>
+      <td>
+        <span class="ticket-num" onclick="openDetail('${t.id}')">${t.id}</span>
+        ${t.prueba === 'Sí' ? '<span class="tag-prueba">PRUEBA</span>' : ''}
+      </td>
+      <td>${typeBadge(t.tipo)}</td>
+      <td><span style="font-size:12px">${t.empresa}</span></td>
+      <td><span style="font-size:12px">${t.sede}</span></td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">${t.area}</td>
+      <td>${sevBadge(t.severidad)}</td>
+      <td><span style="font-size:12px">${t.tecnico || '—'}</span></td>
+      <td>${statusBadge(t.estado)}</td>
+      <td><span class="${slaClass(rem)}" data-sla="${t.id}">${formatSla(rem)}</span></td>
+      <td style="font-size:11px;color:var(--text3);white-space:nowrap">${fmtDate(t.createdAt)}</td>
+      <td>
+        <button class="btn btn-secondary btn-sm" onclick="openDetail('${t.id}')">Ver</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function clearFilters() {
+  ['fEstado','fSev','fSede','fTecnico','fEmpresa'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fFecha').value = '';
+  renderTicketList();
+}
+
+// ═══════════════════════════════════════════════════════════
+// BADGES
+// ═══════════════════════════════════════════════════════════
+function statusBadge(s) {
+  const map = {
+    'Abierto': 'badge-open', 'En progreso': 'badge-progress',
+    'Resuelto': 'badge-resolved', 'Cerrado': 'badge-closed', 'Reabierto': 'badge-reopen'
+  };
+  return `<span class="badge ${map[s]||''}">${s}</span>`;
+}
+function sevBadge(s) {
+  const map = { Alta: 'badge-alta', Media: 'badge-media', Baja: 'badge-baja' };
+  const ic = { Alta: '🔴', Media: '🟡', Baja: '🟢' };
+  return `<span class="badge ${map[s]||''}">${ic[s]||''} ${s}</span>`;
+}
+function typeBadge(t) {
+  return `<span class="badge ${t==='Evento'?'badge-evento':'badge-incidente'}">${t}</span>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// CREATE TICKET
+// ═══════════════════════════════════════════════════════════
+function openNewTicket() { openModal('modalNew'); autoAssign(); }
+
+function autoAssign() {
+  const sede = document.getElementById('nSede').value;
+  const area = document.getElementById('nArea')?.value || '';
+  let tech = ASSIGN_MAP[sede] || 'Hamilton';
+  if (area.toLowerCase().includes('redes') || area.toLowerCase().includes('ciberseg')) tech = 'Antony';
+  document.getElementById('nTecnico').value = tech;
+  document.getElementById('techHint').textContent = `Auto-asignado: ${tech} — puedes cambiar manualmente`;
+}
+
+function readFile(input) {
+  const file = input.files[0];
+  if (!file) { newFileData = null; return; }
+  if (file.size > 5 * 1024 * 1024) { showToast('⚠ Archivo demasiado grande (máx 5MB)', 'red'); input.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = e => { newFileData = { name: file.name, type: file.type, data: e.target.result }; };
+  reader.readAsDataURL(file);
+}
+
+function createTicket() {
+  const desc = document.getElementById('nDesc').value.trim();
+  if (!desc) {
+    document.getElementById('nDescError').style.display = 'block';
+    return;
+  }
+  document.getElementById('nDescError').style.display = 'none';
+
+  const tipo = document.getElementById('nTipo').value;
+  const ticket = {
+    id: genId(tipo),
+    tipo,
+    tipoServicio: document.getElementById('nTipoServicio').value,
+    metodoRes: document.getElementById('nMetodoRes').value,
+    severidad: document.getElementById('nSev').value,
+    empresa: document.getElementById('nEmpresa').value,
+    sede: document.getElementById('nSede').value,
+    area: document.getElementById('nArea').value,
+    descripcion: desc,
+    prueba: document.getElementById('nPrueba').value,
+    tecnico: document.getElementById('nTecnico').value,
+    estado: 'Abierto',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    createdBy: currentUser.name,
+    files: newFileData ? [newFileData] : [],
+    history: [{
+      action: 'Ticket creado',
+      by: currentUser.name,
+      at: new Date().toISOString(),
+      type: 'create'
+    }],
+    comments: []
+  };
+
+  const tickets = getTickets();
+  tickets.push(ticket);
+  saveTickets(tickets);
+  newFileData = null;
+  document.getElementById('nFile').value = '';
+  document.getElementById('nDesc').value = '';
+  closeModal('modalNew');
+  showToast(`✅ Ticket ${ticket.id} creado exitosamente`, 'green');
+  updateOpenBadge();
+  if (document.getElementById('view-dashboard').classList.contains('active')) loadDashboard();
+  if (document.getElementById('view-tickets').classList.contains('active')) renderTicketList();
+}
+
+// ═══════════════════════════════════════════════════════════
+// TICKET DETAIL
+// ═══════════════════════════════════════════════════════════
+function openDetail(id) {
+  currentTicketId = id;
+  const tickets = getTickets();
+  const t = tickets.find(x => x.id === id);
+  if (!t) return;
+
+  document.getElementById('detailNum').innerHTML = `${t.id} ${t.prueba==='Sí'?'<span class="tag-prueba">PRUEBA</span>':''}`;
+  document.getElementById('detailCreated').textContent = `Creado: ${fmtDateFull(t.createdAt)} por ${t.createdBy || '—'}`;
+  document.getElementById('detailDesc').textContent = t.descripcion;
+  document.getElementById('detailReasign').value = t.tecnico || 'Hamilton';
+
+  // Info sidebar
+  document.getElementById('detailInfo').innerHTML = `
+    ${infoRow('Tipo', typeBadge(t.tipo))}
+    ${infoRow('Tipo Servicio', t.tipoServicio)}
+    ${infoRow('Método Resolución', t.metodoRes)}
+    ${infoRow('Severidad', sevBadge(t.severidad))}
+    ${infoRow('Estado', statusBadge(t.estado))}
+    ${infoRow('Empresa', t.empresa)}
+    ${infoRow('Sede', t.sede)}
+    ${infoRow('Área', t.area)}
+    ${infoRow('Técnico', t.tecnico || '—')}
+    ${infoRow('Actualizado', fmtDate(t.updatedAt))}
+  `;
+
+  // SLA
+  const rem = slaRemaining(t);
+  const slaEl = document.getElementById('detailSlaTime');
+  slaEl.textContent = formatSla(rem);
+  slaEl.className = `time ${slaClass(rem)}`;
+  slaEl.setAttribute('data-sla', t.id);
+  document.getElementById('detailSlaBar').innerHTML =
+    rem !== null ? `<div style="font-size:11px;color:var(--text3);text-align:center">SLA: ${SLA_HOURS[t.severidad]}h — ${sevBadge(t.severidad)}</div>` : '';
+
+  // Actions
+  const actions = [];
+  if (t.estado === 'Abierto') {
+    actions.push(`<button class="btn btn-secondary btn-sm" onclick="changeEstado('En progreso')">▶ En Progreso</button>`);
+    actions.push(`<button class="btn btn-success btn-sm" onclick="changeEstado('Resuelto')">✅ Resolver</button>`);
+  }
+  if (t.estado === 'En progreso') {
+    actions.push(`<button class="btn btn-success btn-sm" onclick="changeEstado('Resuelto')">✅ Resolver</button>`);
+    actions.push(`<button class="btn btn-secondary btn-sm" onclick="changeEstado('Abierto')">◀ Reabrir</button>`);
+  }
+  if (t.estado === 'Resuelto') {
+    actions.push(`<button class="btn btn-secondary btn-sm" onclick="changeEstado('Cerrado')">🔒 Cerrar</button>`);
+    actions.push(`<button class="btn btn-danger btn-sm" onclick="changeEstado('Reabierto')">🔄 Reabrir</button>`);
+  }
+  if (t.estado === 'Cerrado') {
+    actions.push(`<button class="btn btn-danger btn-sm" onclick="changeEstado('Reabierto')">🔄 Reabrir</button>`);
+  }
+  if (t.estado === 'Reabierto') {
+    actions.push(`<button class="btn btn-secondary btn-sm" onclick="changeEstado('En progreso')">▶ En Progreso</button>`);
+    actions.push(`<button class="btn btn-success btn-sm" onclick="changeEstado('Resuelto')">✅ Resolver</button>`);
+  }
+  document.getElementById('detailActions').innerHTML = actions.join('');
+
+  // Files
+  renderDetailFiles(t);
+
+  // Timeline
+  renderTimeline(t);
+
+  openModal('modalDetail');
+}
+
+function infoRow(key, val) {
+  return `<div class="info-row"><span class="info-key">${key}</span><span class="info-val">${val}</span></div>`;
+}
+
+function renderDetailFiles(t) {
+  const el = document.getElementById('detailFiles');
+  if (!t.files || !t.files.length) {
+    el.innerHTML = '<div style="font-size:12px;color:var(--text3)">Sin archivos adjuntos</div>';
+    return;
+  }
+  el.innerHTML = `<div class="file-list">${t.files.map((f,i) =>
+    `<div class="file-item">📎 <a href="${f.data}" download="${f.name}">${f.name}</a></div>`
+  ).join('')}</div>`;
+}
+
+function addFileToTicket(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { showToast('⚠ Archivo demasiado grande', 'red'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const tickets = getTickets();
+    const idx = tickets.findIndex(x => x.id === currentTicketId);
+    if (idx === -1) return;
+    tickets[idx].files = tickets[idx].files || [];
+    tickets[idx].files.push({ name: file.name, type: file.type, data: e.target.result });
+    tickets[idx].history.push({ action: `Archivo adjunto: ${file.name}`, by: currentUser.name, at: new Date().toISOString(), type: 'file' });
+    tickets[idx].updatedAt = new Date().toISOString();
+    saveTickets(tickets);
+    renderDetailFiles(tickets[idx]);
+    renderTimeline(tickets[idx]);
+    showToast(`📎 Archivo ${file.name} adjuntado`, 'green');
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderTimeline(t) {
+  const el = document.getElementById('detailTimeline');
+  const items = [...(t.history || []), ...(t.comments || [])].sort((a,b) => new Date(b.at) - new Date(a.at));
+  if (!items.length) { el.innerHTML = '<div style="color:var(--text3);font-size:13px">Sin actividad registrada</div>'; return; }
+
+  const typeMap = {
+    create: { icon: '🎫', cls: 'yellow' },
+    status: { icon: '🔄', cls: 'blue' },
+    assign: { icon: '👤', cls: 'blue' },
+    comment: { icon: '💬', cls: 'green' },
+    file: { icon: '📎', cls: 'yellow' }
+  };
+
+  el.innerHTML = items.map(item => {
+    const tm = typeMap[item.type] || { icon: '•', cls: '' };
+    return `<div class="timeline-item">
+      <div class="timeline-dot ${tm.cls}">${tm.icon}</div>
+      <div class="timeline-content">
+        <div class="timeline-text">${item.action || item.text || '—'}</div>
+        <div class="timeline-time">${fmtDateFull(item.at)} — ${item.by}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function changeEstado(newEstado) {
+  const tickets = getTickets();
+  const idx = tickets.findIndex(x => x.id === currentTicketId);
+  if (idx === -1) return;
+  const old = tickets[idx].estado;
+  tickets[idx].estado = newEstado;
+  tickets[idx].updatedAt = new Date().toISOString();
+  if (newEstado === 'Resuelto') tickets[idx].resolvedAt = new Date().toISOString();
+  tickets[idx].history.push({
+    action: `Estado cambiado: ${old} → ${newEstado}`,
+    by: currentUser.name,
+    at: new Date().toISOString(),
+    type: 'status'
+  });
+  saveTickets(tickets);
+  openDetail(currentTicketId);
+  showToast(`✅ Estado actualizado a: ${newEstado}`, 'green');
+  updateOpenBadge();
+}
+
+function reasignarTecnico() {
+  const newTech = document.getElementById('detailReasign').value;
+  const tickets = getTickets();
+  const idx = tickets.findIndex(x => x.id === currentTicketId);
+  if (idx === -1) return;
+  const old = tickets[idx].tecnico;
+  if (old === newTech) { showToast('⚠ El técnico ya está asignado', 'yellow'); return; }
+  tickets[idx].tecnico = newTech;
+  tickets[idx].updatedAt = new Date().toISOString();
+  tickets[idx].history.push({
+    action: `Técnico reasignado: ${old} → ${newTech} (SLA continúa)`,
+    by: currentUser.name,
+    at: new Date().toISOString(),
+    type: 'assign'
+  });
+  saveTickets(tickets);
+  openDetail(currentTicketId);
+  showToast(`👤 Técnico reasignado a ${newTech}`, 'blue');
+}
+
+function addComment() {
+  const text = document.getElementById('commentText').value.trim();
+  if (!text) return;
+  const tickets = getTickets();
+  const idx = tickets.findIndex(x => x.id === currentTicketId);
+  if (idx === -1) return;
+  tickets[idx].comments = tickets[idx].comments || [];
+  tickets[idx].comments.push({ text, by: currentUser.name, at: new Date().toISOString(), type: 'comment', action: `💬 ${text}` });
+  tickets[idx].updatedAt = new Date().toISOString();
+  saveTickets(tickets);
+  document.getElementById('commentText').value = '';
+  renderTimeline(tickets[idx]);
+  showToast('💬 Comentario agregado', 'green');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SEARCH
+// ═══════════════════════════════════════════════════════════
+function quickSearch(q) {
+  if (q.length > 2) {
+    navigate('search');
+    document.getElementById('searchBigInput').value = q;
+    doSearch(q);
+  }
+}
+
+function doSearch(q) {
+  const tickets = getTickets();
+  const el = document.getElementById('searchResults');
+  if (!q || q.length < 2) { el.innerHTML = '<div style="color:var(--text3);text-align:center;padding:40px">Ingrese al menos 2 caracteres para buscar</div>'; return; }
+
+  const lower = q.toLowerCase();
+  const found = tickets.filter(t =>
+    t.id.toLowerCase().includes(lower) ||
+    t.descripcion.toLowerCase().includes(lower) ||
+    t.area.toLowerCase().includes(lower) ||
+    (t.tecnico || '').toLowerCase().includes(lower) ||
+    t.sede.toLowerCase().includes(lower) ||
+    t.empresa.toLowerCase().includes(lower)
+  );
+
+  if (!found.length) {
+    el.innerHTML = `<div class="search-results"><div style="color:var(--text3);text-align:center;padding:40px">No se encontraron resultados para "<strong>${q}</strong>"</div></div>`;
+    return;
+  }
+
+  el.innerHTML = `<div class="search-results">
+    <div style="font-size:13px;color:var(--text3);margin-bottom:12px">${found.length} resultado(s) para "<strong>${q}</strong>"</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>N° Ticket</th><th>Tipo</th><th>Empresa</th><th>Sede</th><th>Área</th><th>Descripción</th><th>Técnico</th><th>Estado</th><th>Severidad</th></tr></thead>
+      <tbody>${found.map(t => `<tr>
+        <td><span class="ticket-num" onclick="openDetail('${t.id}')">${t.id}</span></td>
+        <td>${typeBadge(t.tipo)}</td>
+        <td>${t.empresa}</td>
+        <td>${t.sede}</td>
+        <td style="font-size:12px">${t.area}</td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">${t.descripcion}</td>
+        <td style="font-size:12px">${t.tecnico||'—'}</td>
+        <td>${statusBadge(t.estado)}</td>
+        <td>${sevBadge(t.severidad)}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// REPORT & EXPORT
+// ═══════════════════════════════════════════════════════════
+function generateReport() {
+  const tickets = getTickets();
+  const desde = document.getElementById('rFechaDesde').value;
+  const hasta = document.getElementById('rFechaHasta').value;
+  const estado = document.getElementById('rEstado').value;
+  const empresa = document.getElementById('rEmpresa').value;
+
+  let filtered = tickets;
+  if (desde) filtered = filtered.filter(t => t.createdAt >= desde);
+  if (hasta) filtered = filtered.filter(t => t.createdAt <= hasta + 'T23:59:59');
+  if (estado) filtered = filtered.filter(t => t.estado === estado);
+  if (empresa) filtered = filtered.filter(t => t.empresa === empresa);
+
+  filtered = filtered.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const tbody = document.getElementById('reportTableBody');
+  const empty = document.getElementById('reportEmpty');
+
+  if (!filtered.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = filtered.map(t => {
+    const rem = slaRemaining(t);
+    return `<tr>
+      <td><span class="ticket-num" onclick="openDetail('${t.id}')">${t.id}</span></td>
+      <td>${typeBadge(t.tipo)}</td>
+      <td>${t.empresa}</td>
+      <td>${t.sede}</td>
+      <td style="font-size:12px">${t.area}</td>
+      <td>${sevBadge(t.severidad)}</td>
+      <td style="font-size:12px">${t.tecnico||'—'}</td>
+      <td>${statusBadge(t.estado)}</td>
+      <td><span class="${slaClass(rem)}">${formatSla(rem)}</span></td>
+      <td style="font-size:11px">${fmtDate(t.createdAt)}</td>
+      <td style="font-size:11px">${t.resolvedAt ? fmtDate(t.resolvedAt) : '—'}</td>
+      <td style="font-size:12px">${t.prueba||'No'}</td>
+    </tr>`;
+  }).join('');
+
+  window._reportData = filtered;
+}
+
+function exportToCSV() {
+  const data = window._reportData || getTickets();
+  const headers = ['N°Ticket','Tipo','TipoServicio','MetodoRes','Empresa','Sede','Area','Descripcion','Severidad','Tecnico','Estado','SLA_hrs','Creado','Resuelto','EsPrueba'];
+  const rows = data.map(t => [
+    t.id, t.tipo, t.tipoServicio, t.metodoRes, t.empresa, t.sede,
+    `"${t.area}"`, `"${t.descripcion.replace(/"/g,'""')}"`,
+    t.severidad, t.tecnico||'', t.estado, SLA_HOURS[t.severidad]||4,
+    fmtDate(t.createdAt), t.resolvedAt ? fmtDate(t.resolvedAt) : '',
+    t.prueba||'No'
+  ]);
+
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `pionier_tickets_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥 Reporte exportado como CSV (abre con Excel)', 'green');
+}
+
+// ═══════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-PE', { day:'2-digit', month:'2-digit', year:'numeric' }) + ' ' +
+    d.toLocaleTimeString('es-PE', { hour:'2-digit', minute:'2-digit' });
+}
+
+function fmtDateFull(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleString('es-PE', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg, color='yellow') {
+  const el = document.getElementById('toast');
+  const colors = { yellow:'var(--yellow)', green:'var(--green)', red:'var(--red)', blue:'var(--blue)' };
+  el.style.borderColor = colors[color] || colors.yellow;
+  el.style.color = colors[color] || colors.yellow;
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// ═══════════════════════════════════════════════════════════
+// SEED DATA
+// ═══════════════════════════════════════════════════════════
+function seedData() {
+  if (getTickets().length > 0) return;
+
+  const samples = [
+    { tipo:'Incidente', severidad:'Alta', empresa:'MODIPSA', sede:'Huachipa', area:'Sistemas / TI', descripcion:'Servidor principal caído, producción paralizada. Se requiere atención urgente.', tecnico:'Hamilton', estado:'En progreso' },
+    { tipo:'Incidente', severidad:'Media', empresa:'MASISAC', sede:'Zárate', area:'Contabilidad MASISAC', descripcion:'Error al generar facturas electrónicas en sistema SAP. Proceso de facturación detenido.', tecnico:'Alex', estado:'Abierto' },
+    { tipo:'Evento', severidad:'Baja', empresa:'MODIPSA', sede:'Tiendas', area:'Ventas / Comercial', descripcion:'Instalación de nueva impresora fiscal en tienda Miraflores.', tecnico:'Cristian', estado:'Resuelto' },
+    { tipo:'Incidente', severidad:'Alta', empresa:'MODIPSA', sede:'Campoy', area:'Producción', descripcion:'Red WiFi sin señal en planta de producción. Sistemas de control afectados.', tecnico:'Hamilton', estado:'Abierto' },
+    { tipo:'Incidente', severidad:'Media', empresa:'MODIPSA', sede:'Azángaro', area:'Redes y Ciberseguridad', descripcion:'Acceso sospechoso detectado en firewall. Revisar logs de seguridad.', tecnico:'Antony', estado:'En progreso' },
+    { tipo:'Incidente', severidad:'Baja', empresa:'MASISAC', sede:'Jicamarca', area:'Recursos Humanos MASISAC', descripcion:'Usuario no puede acceder al sistema de marcación de asistencia.', tecnico:'Alex', estado:'Cerrado' },
+    { tipo:'Evento', severidad:'Media', empresa:'MODIPSA', sede:'Huachipa', area:'Gerencia General', descripcion:'Configuración de nueva sala de reuniones con sistema de videoconferencia.', tecnico:'Hamilton', estado:'Abierto' },
+    { tipo:'Incidente', severidad:'Alta', empresa:'MODIPSA', sede:'Zárate', area:'Logística', descripcion:'Sistema WMS no responde. Despacho de mercadería paralizado.', tecnico:'Franco', estado:'Resuelto' },
+  ];
+
+  const now = Date.now();
+  const tickets = samples.map((s, i) => {
+    const hoursAgo = [0.5, 2, 6, 1, 3, 10, 4, 8][i];
+    const createdAt = new Date(now - hoursAgo * 3600000).toISOString();
+    return {
+      id: genId(s.tipo),
+      tipo: s.tipo,
+      tipoServicio: 'Remoto',
+      metodoRes: 'Remoto',
+      severidad: s.severidad,
+      empresa: s.empresa,
+      sede: s.sede,
+      area: s.area,
+      descripcion: s.descripcion,
+      prueba: 'No',
+      tecnico: s.tecnico,
+      estado: s.estado,
+      createdAt,
+      updatedAt: createdAt,
+      createdBy: 'Sistema',
+      resolvedAt: s.estado === 'Resuelto' || s.estado === 'Cerrado' ? new Date(now - 1800000).toISOString() : null,
+      files: [],
+      history: [{ action: 'Ticket creado', by: 'Sistema', at: createdAt, type: 'create' }],
+      comments: []
+    };
+  });
+
+  saveTickets(tickets);
+}
+
+seedData();
+</script>
+</body>
+</html>
